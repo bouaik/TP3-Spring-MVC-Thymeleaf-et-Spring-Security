@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr" 
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity6"
+      layout:decorate="~{template}">
+<head>
+    <title>Catalogue des Produits</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row mb-4">
+            <div class="col">
+                <h2 class="fw-bold"><i class="bi bi-grid-3x3-gap-fill text-primary me-2"></i>Catalogue des Produits</h2>
+                <p class="text-muted">Gérez et suivez le stock de vos produits en temps réel.</p>
+            </div>
+        </div>
+
+        <div class="card card-custom p-4 mb-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <form th:action="@{/user/index}" method="get" class="d-flex gap-2">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" name="keyword" th:value="${keyword}" class="form-control border-start-0" placeholder="Rechercher par désignation..." aria-label="Search">
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom px-4">Rechercher</button>
+                    </form>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0" sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/admin/formProduct}" class="btn btn-primary-custom">
+                        <i class="bi bi-plus-lg me-1"></i> Nouveau Produit
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-custom align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Désignation</th>
+                            <th>Prix</th>
+                            <th>Quantité</th>
+                            <th>État Stock</th>
+                            <th sec:authorize="hasRole('ADMIN')" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p:${listProducts}">
+                            <td class="fw-semibold text-secondary" th:text="${p.id}">1</td>
+                            <td class="fw-medium text-dark" th:text="${p.name}">Product Name</td>
+                            <td class="fw-semibold" th:text="${#numbers.formatDecimal(p.price, 1, 2) + ' Dhs'}">0.00 Dhs</td>
+                            <td th:text="${p.quantity}">0</td>
+                            <td>
+                                <span th:if="${p.quantity == 0}" class="badge-outstock">
+                                    <i class="bi bi-x-circle-fill me-1"></i>Rupture
+                                </span>
+                                <span th:if="${p.quantity > 0 && p.quantity < 5}" class="badge-lowstock">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>Stock Faible
+                                </span>
+                                <span th:if="${p.quantity >= 5}" class="badge-instock">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Disponible
+                                </span>
+                            </td>
+                            <td sec:authorize="hasRole('ADMIN')" class="text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a th:href="@{/admin/editProduct(id=${p.id}, page=${currentPage}, keyword=${keyword})}" class="btn btn-outline-custom btn-sm">
+                                        <i class="bi bi-pencil-square"></i> Modifier
+                                    </a>
+                                    <a onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')" 
+                                       th:href="@{/admin/delete(id=${p.id}, page=${currentPage}, keyword=${keyword})}" 
+                                       class="btn btn-danger-custom btn-sm">
+                                        <i class="bi bi-trash3-fill"></i> Supprimer
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(listProducts)}">
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-3 text-secondary"></i>
+                                Aucun produit trouvé pour votre recherche.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <nav th:if="${pages.length > 1}" class="d-flex justify-content-center mt-4">
+            <ul class="pagination pagination-custom">
+                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                    <a class="page-link" th:href="@{/user/index(page=${currentPage - 1}, keyword=${keyword})}">Précédent</a>
+                </li>
+                <li class="page-item" th:each="page,status:${pages}" th:classappend="${status.index == currentPage} ? 'active'">
+                    <a class="page-link" th:href="@{/user/index(page=${status.index}, keyword=${keyword})}" th:text="${status.index + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${currentPage == pages.length - 1} ? 'disabled'">
+                    <a class="page-link" th:href="@{/user/index(page=${currentPage + 1}, keyword=${keyword})}">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</body>
+</html>

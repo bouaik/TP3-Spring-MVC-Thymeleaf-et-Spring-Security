@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr" 
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{template}">
+<head>
+    <title>Nouveau Produit</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="mb-3">
+                    <a th:href="@{/user/index}" class="text-decoration-none text-muted">
+                        <i class="bi bi-arrow-left-short me-1"></i>Retour au catalogue
+                    </a>
+                </div>
+
+                <div class="card card-custom">
+                    <div class="card-header card-header-custom">
+                        <h4 class="card-title-custom fw-bold">
+                            <i class="bi bi-plus-circle text-primary me-2"></i>Ajouter un Nouveau Produit
+                        </h4>
+                        <p class="text-muted mb-0 mt-1">Renseignez les informations ci-dessous pour ajouter un produit.</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <form th:action="@{/admin/save}" th:object="${product}" method="post">
+                            
+                            <div class="mb-4">
+                                <label for="name" class="form-label">Désignation du produit</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-tag text-muted"></i></span>
+                                    <input type="text" id="name" th:field="*{name}" 
+                                           class="form-control" placeholder="Ex: Laptop Dell XPS"
+                                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''">
+                                    <span class="invalid-feedback" th:errors="*{name}">Nom invalide</span>
+                                </div>
+                                <div class="form-text">La désignation doit contenir entre 4 et 50 caractères.</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="price" class="form-label">Prix du produit (Dhs)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-currency-dollar text-muted"></i></span>
+                                    <input type="number" step="0.01" id="price" th:field="*{price}" 
+                                           class="form-control" placeholder="0.00"
+                                           th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''">
+                                    <span class="invalid-feedback" th:errors="*{price}">Prix invalide</span>
+                                </div>
+                                <div class="form-text">Le prix doit être supérieur ou égal à 0.</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="quantity" class="form-label">Quantité en stock</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-bag-plus text-muted"></i></span>
+                                    <input type="number" id="quantity" th:field="*{quantity}" 
+                                           class="form-control" placeholder="0"
+                                           th:classappend="${#fields.hasErrors('quantity')} ? 'is-invalid' : ''">
+                                    <span class="invalid-feedback" th:errors="*{quantity}">Quantité invalide</span>
+                                </div>
+                                <div class="form-text">La quantité doit être supérieure ou égale à 0.</div>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-end mt-4">
+                                <a th:href="@{/user/index}" class="btn btn-light px-4 border">Annuler</a>
+                                <button type="submit" class="btn btn-primary-custom px-4">
+                                    <i class="bi bi-save me-1"></i>Enregistrer
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
